@@ -1,0 +1,87 @@
+from collections import deque
+
+# ---------- Adjacency Matrix for DFS ----------
+class GraphMatrix:
+    def __init__(self, vertices):
+        self.vertices = vertices
+        self.size = len(vertices)
+        self.matrix = [[0]*self.size for _ in range(self.size)]
+
+    def add_edge(self, u, v):
+        i = self.vertices.index(u)
+        j = self.vertices.index(v)
+        self.matrix[i][j] = 1
+        self.matrix[j][i] = 1  # undirected graph
+
+    def dfs(self, start):
+        visited = [False]*self.size
+        result = []
+
+        def dfs_util(v):
+            visited[v] = True
+            result.append(self.vertices[v])
+            for i in range(self.size):
+                if self.matrix[v][i] == 1 and not visited[i]:
+                    dfs_util(i)
+
+        start_index = self.vertices.index(start)
+        dfs_util(start_index)
+        return result
+
+
+# ---------- Adjacency List for BFS ----------
+class GraphList:
+    def __init__(self):
+        self.graph = {}
+
+    def add_edge(self, u, v):
+        self.graph.setdefault(u, []).append(v)
+        self.graph.setdefault(v, []).append(u)
+
+    def bfs(self, start):
+        visited = set()
+        queue = deque([start])
+        result = []
+
+        while queue:
+            vertex = queue.popleft()
+            if vertex not in visited:
+                visited.add(vertex)
+                result.append(vertex)
+                for neighbor in self.graph.get(vertex, []):
+                    if neighbor not in visited:
+                        queue.append(neighbor)
+        return result
+
+
+# ---------- MAIN PROGRAM ----------
+vertices = ['A', 'B', 'C', 'D', 'E']
+
+# Create adjacency matrix for DFS
+matrix_graph = GraphMatrix(vertices)
+matrix_graph.add_edge('A', 'B')
+matrix_graph.add_edge('A', 'C')
+matrix_graph.add_edge('B', 'D')
+matrix_graph.add_edge('C', 'E')
+matrix_graph.add_edge('D', 'E')
+
+# Create adjacency list for BFS
+list_graph = GraphList()
+list_graph.add_edge('A', 'B')
+list_graph.add_edge('A', 'C')
+list_graph.add_edge('B', 'D')
+list_graph.add_edge('C', 'E')
+list_graph.add_edge('D', 'E')
+
+# Perform traversals
+start_node = 'A'
+print("Adjacency Matrix (for DFS):")
+for row in matrix_graph.matrix:
+    print(row)
+
+print("\nDFS Traversal starting from", start_node, ":", matrix_graph.dfs(start_node))
+print("\nAdjacency List (for BFS):")
+for key, val in list_graph.graph.items():
+    print(key, ":", val)
+
+print("\nBFS Traversal starting from", start_node, ":", list_graph.bfs(start_node))
